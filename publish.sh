@@ -9,10 +9,12 @@ if [ "${TRAVIS_BRANCH}" = "main" ]; then
     dotnet restore src
     dotnet pack -c Release src
 
-    # todo - work out how to obtain package path from the previous commands
-    # as opposed to having to hardcode name/version here
-    PACKAGE_PATH=src/bin/Release/Linn.Common.Serialization.3.0.0.nupkg
-
+    PACKAGE_PATH=$(find src/bin/Release -name "*.nupkg" | head -n 1)
+    if [ -z "$PACKAGE_PATH" ]; then
+            echo "Error: No .nupkg file found in src/bin/Release"
+            exit 1
+    fi
+    
     dotnet nuget push "$PACKAGE_PATH" \
       --api-key "$NUGET_API_KEY" \
       --source https://www.nuget.org/api/v2/package \
